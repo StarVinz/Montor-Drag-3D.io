@@ -29,9 +29,13 @@ button:hover{border-color:var(--ac)}button.pri{background:var(--ac);border-color
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="menu" class="on"><h1>MOTOR<br><b>DRAG RACING</b></h1><p>Garasi 3D dengan aset Blender milikmu</p>
-<button class="pri" id="bPlay">PLAY</button><button id="bGar">GARAGE</button><button id="bSet">SETTINGS: <span id="q">HIGH</span></button></div>
+<button class="pri" id="bPlay">PLAY</button><button id="bGar">GARAGE</button><button id="bSet">SETTINGS: <span id="q">HIGH</span></button><button id="bCred">CREDITS</button></div><div id="cred" style="display:none;position:fixed;inset:0;z-index:5;background:#000d;overflow:auto;padding:6vw"><div style="max-width:560px;margin:auto;line-height:1.6;font-size:14px"><h2 style="margin-bottom:10px">CREDITS</h2>
+<p><b>Pembalap:</b> "Lowpoly man" oleh TiZeta (CC BY 3.0).</p><p><b>Honda CRF 450 (2014):</b> oleh frodovial, CC BY 3.0, non-komersial.</p>
+<p><b>Pohon pinus:</b> Pine Tree by TheMav. <b>Pohon berdaun lebar:</b> 3 Different Realistic Trees oleh TyroSmith. Keduanya CC0 menurut file lisensinya.</p>
+<p><b>Lampu jalan dan gedung:</b> Street Lights dan Street at Sunset.</p><p><b>Motor lain:</b> Blue Bobber, 70s Chopper, Baotian Sanya, dan Anya. Hak dan lisensi sesuai file asli dari pemilik aset.</p>
+<p style="color:var(--mu)">Semua model dikonversi dari Blender ke GLB untuk game ini.</p><button id="bCredX" style="margin-top:14px">TUTUP</button></div></div>
 <div id="g" class="scr"><div class="pn"><div id="list"></div></div><div></div>
-<div class="pn" id="info"><h2 id="nm">-</h2><div id="cat" style="color:var(--mu)"></div><dl id="st"></dl>
+<div class="pn" id="info"><h2 id="nm">-</h2><div id="cat" style="color:var(--mu)"></div><dl id="st"></dl><div id="cr" style="color:var(--mu);font-size:12px"></div>
 <label>Material yang diwarnai<select id="mat"></select></label><label>Warna<input type="color" id="col" value="#c0392b"></label>
 <button id="rst" style="width:100%;margin-top:10px">Reset warna</button></div>
 <div id="bar"><button id="bBack">BACK TO MENU</button><button id="bRes">RESET KAMERA</button><button class="pri" id="bSel">SELECT</button></div></div>
@@ -44,7 +48,8 @@ button:hover{border-color:var(--ac)}button.pri{background:var(--ac);border-color
 const BIKES=[
  {id:'chopper',name:'70s Chopper',cat:'Chopper',file:'chopper.glb',lite:'chopper_lite.glb',body:'Gastank'},
  {id:'bobber',name:'Blue Bobber',cat:'Bobber',file:'bobber.glb',body:'bike main color'},
- {id:'anya',name:'Anya',cat:'Custom',file:'anya.glb',body:''}];
+ {id:'anya',name:'Anya',cat:'Custom',file:'anya.glb',body:''},
+ {id:'crf450',name:'Honda CRF 450 (2014)',cat:'Motocross',file:'crf450_lite.glb',body:'',credit:'Model: frodovial (CC BY 3.0, non-komersial)'}];
 const $=id=>document.getElementById(id);
 const store={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const Q={LOW:{pr:1,sh:0},MEDIUM:{pr:1.5,sh:1024},HIGH:{pr:2,sh:2048}};let qn=store.get('dr_q',navigator.maxTouchPoints>0?'MEDIUM':'HIGH');
@@ -75,12 +80,12 @@ function stats(m,b){let t=0,n=0;m.traverse(o=>{if(o.isMesh){n++;const g=o.geomet
  $('st').innerHTML=`<dt>Bagian</dt><dd>${n}</dd><dt>Segitiga</dt><dd>${Math.round(t/1000)} rb</dd><dt>Kategori</dt><dd>${b.cat}</dd>`}
 function mats(m){const set=new Map();m.traverse(o=>{if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(x=>set.set(x.name,x))});return set}
 async function show(b){const t=++token;curB=b;document.querySelectorAll('#list button').forEach(e=>e.classList.toggle('sel',e.dataset.id===b.id));
- $('nm').textContent=b.name;$('cat').textContent=b.cat;$('st').innerHTML='';
+ $('nm').textContent=b.name;$('cat').textContent=b.cat;$('st').innerHTML='';$('cr').textContent=b.credit||'';
  if(cur){sc.remove(cur);cur=null}const ld=$('ld');ld.classList.add('on');ld.textContent='Memuat '+b.name+'...';
  try{const m=await load(b,p=>{if(t===token)ld.textContent='Memuat '+b.name+' '+Math.round(p*100)+'%'});if(t!==token)return;
   cur=m;sc.add(m);ld.classList.remove('on');stats(m,b);
   const ms=mats(m);if(!orig.has(b.id)){const o={};ms.forEach((x,k)=>o[k]=x.color.getHex());orig.set(b.id,o)}
-  const sel=$('mat');sel.innerHTML='';ms.forEach((x,k)=>{const o=document.createElement('option');o.value=k;o.textContent=k;sel.appendChild(o)});
+  const sel=$('mat');sel.innerHTML='';ms.forEach((x,k)=>{const o=document.createElement('option');o.value=k;o.textContent=k+'  ·  #'+x.color.getHexString();sel.appendChild(o)});
   const sv=store.get('dr_cfg_'+b.id,null);if(sv){Object.entries(sv).forEach(([k,v])=>ms.get(k)&&ms.get(k).color.setHex(v))}
   sel.value=ms.has(b.body)?b.body:sel.options[0].value;syncCol();resetCam()}
  catch(e){if(t!==token)return;ld.classList.add('on');ld.innerHTML='Gagal memuat '+b.file+'.<br>Pastikan file ada di folder <b>models/</b> dan halaman dibuka lewat server (bukan file://), mis. <code>python -m http.server</code>.'}}
@@ -94,7 +99,7 @@ BIKES.forEach(b=>{const e=document.createElement('button');e.dataset.id=b.id;e.i
 function go(w){$('menu').classList.toggle('on',w==='m');$('g').classList.toggle('on',w==='g');ctl.autoRotate=w==='m'||w==='g';ctl.autoRotateSpeed=1.2;ctl.enableZoom=w==='g';
  if(w==='g'&&curB)ctl.target.set(0,.65,0)}
 async function start(){go('m');const id=store.get('dr_bike',BIKES[0].id);const b=BIKES.find(x=>x.id===id)||BIKES[0];await show(b);ctl.autoRotate=true}
-$('bGar').onclick=()=>go('g');$('bBack').onclick=()=>go('m');
+$('bGar').onclick=()=>go('g');$('bCred').onclick=()=>{$('cred').style.display='block'};$('bCredX').onclick=()=>{$('cred').style.display='none'};$('bBack').onclick=()=>go('m');
 $('bSet').onclick=()=>{const k=Object.keys(Q);qn=k[(k.indexOf(qn)+1)%k.length];store.set('dr_q',qn);applyQ()};
 $('bSel').onclick=()=>{store.set('dr_bike',curB.id);toast(curB.name+' dipilih. Dipakai di gameplay mulai Tahap 3.')};
 $('bPlay').onclick=()=>{store.set('dr_bike',curB.id);toast('Membuka game lama. Motor terpilih belum dipakai di sana (Tahap 3).');setTimeout(()=>location.href='Drag_Racing_Motor_3D.html',1800)};
