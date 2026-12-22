@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Motor Drag Racing 3D - Garasi</title>
+<style>
+:root{--bg:#0b0d10;--pn:#14181d;--ln:#262c34;--tx:#e8ecf0;--mu:#8a95a1;--ac:#ff6a1a}
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx);font:15px system-ui,sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.scr{position:fixed;inset:0;display:none;pointer-events:none}.scr.on{display:block}.scr *{pointer-events:auto}
+button,select{font:inherit;color:var(--tx);background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:14px 18px;min-height:48px;cursor:pointer}
+button:hover{border-color:var(--ac)}button.pri{background:var(--ac);border-color:var(--ac);color:#111;font-weight:700}
+#menu{display:none;flex-direction:column;justify-content:center;gap:12px;padding:8vw;background:linear-gradient(90deg,#000c,#0000 70%);pointer-events:none}
+#menu.on{display:flex}#menu *{pointer-events:auto}
+#menu h1{font-size:clamp(28px,6vw,56px);letter-spacing:.08em;line-height:1}#menu h1 b{color:var(--ac)}
+#menu p{color:var(--mu);margin-bottom:12px}#menu button{width:min(280px,100%);text-align:left}
+#g{display:none;grid-template-columns:230px 1fr 250px;grid-template-rows:1fr auto;padding:12px;gap:12px;pointer-events:none}
+#g.on{display:grid}#g>*{pointer-events:auto}
+.pn{background:#14181dd9;border:1px solid var(--ln);border-radius:14px;padding:14px;backdrop-filter:blur(6px);overflow:auto}
+#list{display:flex;flex-direction:column;gap:8px}#list button{text-align:left}#list button.sel{border-color:var(--ac);background:#2a1a10}
+#list small{display:block;color:var(--mu)}
+#info{grid-column:3;grid-row:1}#bar{grid-column:1/4;grid-row:2;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
+#info h2{margin-bottom:4px}#info dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:10px 0;color:var(--mu)}#info dd{color:var(--tx);text-align:right}
+#info label{display:block;margin-top:12px;color:var(--mu);font-size:13px}#info select,#info input{width:100%;margin-top:4px}
+#info input[type=color]{height:48px;padding:4px}
+#ld{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;display:none;max-width:80vw;background:#000a;padding:16px 22px;border-radius:12px}
+#ld.on{display:block}#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#000d;padding:10px 16px;border-radius:10px;opacity:0;transition:.3s;pointer-events:none;max-width:90vw;text-align:center}#toast.on{opacity:1}
+@media(max-width:760px){#g{grid-template-columns:1fr;grid-template-rows:auto 1fr auto auto}#list{flex-direction:row;overflow:auto}#list button{min-width:150px}
+#info{grid-column:1;grid-row:3;max-height:34vh}#bar{grid-column:1;grid-row:4}#menu{padding:6vw}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="menu" class="on"><h1>MOTOR<br><b>DRAG RACING</b></h1><p>Garasi 3D dengan aset Blender milikmu</p>
+<button class="pri" id="bPlay">PLAY</button><button id="bGar">GARAGE</button><button id="bSet">SETTINGS: <span id="q">HIGH</span></button></div>
+<div id="g" class="scr"><div class="pn"><div id="list"></div></div><div></div>
+<div class="pn" id="info"><h2 id="nm">-</h2><div id="cat" style="color:var(--mu)"></div><dl id="st"></dl>
+<label>Material yang diwarnai<select id="mat"></select></label><label>Warna<input type="color" id="col" value="#c0392b"></label>
+<button id="rst" style="width:100%;margin-top:10px">Reset warna</button></div>
+<div id="bar"><button id="bBack">BACK TO MENU</button><button id="bRes">RESET KAMERA</button><button class="pri" id="bSel">SELECT</button></div></div>
+<div id="ld"></div><div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+// Katalog: tambah motor baru cukup dengan menambah satu baris di sini.
+const BIKES=[
+ {id:'chopper',name:'70s Chopper',cat:'Chopper',file:'chopper.glb',lite:'chopper_lite.glb',body:'Gastank'},
+ {id:'bobber',name:'Blue Bobber',cat:'Bobber',file:'bobber.glb',body:'bike main color'},
+ {id:'anya',name:'Anya',cat:'Custom',file:'anya.glb',body:''}];
+const $=id=>document.getElementById(id);
+const store={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const Q={LOW:{pr:1,sh:0},MEDIUM:{pr:1.5,sh:1024},HIGH:{pr:2,sh:2048}};let qn=store.get('dr_q',navigator.maxTouchPoints>0?'MEDIUM':'HIGH');
+const r=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.1;
+const sc=new THREE.Scene();sc.background=new THREE.Color(0x0b0d10);sc.fog=new THREE.Fog(0x0b0d10,9,22);
+const cam=new THREE.PerspectiveCamera(40,1,.05,60);const ctl=new THREE.OrbitControls(cam,$('c'));
+ctl.enableDamping=true;ctl.minDistance=1.5;ctl.maxDistance=7;ctl.maxPolarAngle=Math.PI/2-.03;ctl.target.set(0,.6,0);
+// environment untuk pantulan: panel lampu sederhana
+const env=new THREE.Scene();env.background=new THREE.Color(0x15181c);
+[[0,6,0,8,.2,8,6],[-6,2,0,.2,3,8,3],[6,2,2,.2,3,6,2.5]].forEach(a=>{const m=new THREE.Mesh(new THREE.BoxGeometry(a[3],a[4],a[5]),new THREE.MeshBasicMaterial({color:new THREE.Color(a[6],a[6],a[6])}));m.position.set(a[0],a[1],a[2]);env.add(m)});
+const pm=new THREE.PMREMGenerator(r);sc.environment=pm.fromScene(env,.04).texture;
+const key=new THREE.DirectionalLight(0xfff0e0,1.6);key.position.set(3,6,3);key.castShadow=true;key.shadow.camera.left=key.shadow.camera.bottom=-3;key.shadow.camera.right=key.shadow.camera.top=3;key.shadow.bias=-.0004;sc.add(key,new THREE.HemisphereLight(0x9ab,0x222,.35));
+const floor=new THREE.Mesh(new THREE.CircleGeometry(14,64),new THREE.MeshStandardMaterial({color:0x2a2d31,roughness:.55,metalness:.2}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;sc.add(floor);
+const ring=new THREE.Mesh(new THREE.RingGeometry(1.7,1.75,64),new THREE.MeshBasicMaterial({color:0xff6a1a}));ring.rotation.x=-Math.PI/2;ring.position.y=.002;sc.add(ring);
+function applyQ(){const q=Q[qn];r.setPixelRatio(Math.min(devicePixelRatio,q.pr));key.castShadow=q.sh>0;r.shadowMap.enabled=q.sh>0;if(q.sh){key.shadow.mapSize.set(q.sh,q.sh);if(key.shadow.map){key.shadow.map.dispose();key.shadow.map=null}}$('q').textContent=qn;size();sc.traverse(o=>{if(o.material)o.material.needsUpdate=true})}
+function size(){r.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',size);
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3500)}
+// loader + cache + dispose
+const gl=new THREE.GLTFLoader(),cache={};let cur=null,curB=null,orig=new Map(),token=0;
+function load(b,onP){if(cache[b.id])return Promise.resolve(cache[b.id]);
+ const f=b.lite&&(qn!=='HIGH'||navigator.maxTouchPoints>0)?b.lite:b.file,paths=['models/'+f,f];
+ const tryLoad=i=>new Promise((ok,no)=>gl.load(paths[i],g=>ok(g),e=>onP&&e.total&&onP(e.loaded/e.total),er=>no(er))).catch(er=>i+1<paths.length?tryLoad(i+1):Promise.reject(er));
+ return tryLoad(0).then(g=>{fit(g.scene);return cache[b.id]=g.scene})}
+function fit(m){m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=true}});
+ let bx=new THREE.Box3().setFromObject(m);const s=new THREE.Vector3();bx.getSize(s);const k=2.4/Math.max(s.x,s.y,s.z);m.scale.multiplyScalar(k);
+ bx.setFromObject(m);const c=bx.getCenter(new THREE.Vector3());m.position.x-=c.x;m.position.z-=c.z;m.position.y-=bx.min.y}
+function stats(m,b){let t=0,n=0;m.traverse(o=>{if(o.isMesh){n++;const g=o.geometry;t+=(g.index?g.index.count:g.attributes.position.count)/3}});
+ $('st').innerHTML=`<dt>Bagian</dt><dd>${n}</dd><dt>Segitiga</dt><dd>${Math.round(t/1000)} rb</dd><dt>Kategori</dt><dd>${b.cat}</dd>`}
+function mats(m){const set=new Map();m.traverse(o=>{if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(x=>set.set(x.name,x))});return set}
+async function show(b){const t=++token;curB=b;document.querySelectorAll('#list button').forEach(e=>e.classList.toggle('sel',e.dataset.id===b.id));
+ $('nm').textContent=b.name;$('cat').textContent=b.cat;$('st').innerHTML='';
+ if(cur){sc.remove(cur);cur=null}const ld=$('ld');ld.classList.add('on');ld.textContent='Memuat '+b.name+'...';
+ try{const m=await load(b,p=>{if(t===token)ld.textContent='Memuat '+b.name+' '+Math.round(p*100)+'%'});if(t!==token)return;
+  cur=m;sc.add(m);ld.classList.remove('on');stats(m,b);
+  const ms=mats(m);if(!orig.has(b.id)){const o={};ms.forEach((x,k)=>o[k]=x.color.getHex());orig.set(b.id,o)}
+  const sel=$('mat');sel.innerHTML='';ms.forEach((x,k)=>{const o=document.createElement('option');o.value=k;o.textContent=k;sel.appendChild(o)});
+  const sv=store.get('dr_cfg_'+b.id,null);if(sv){Object.entries(sv).forEach(([k,v])=>ms.get(k)&&ms.get(k).color.setHex(v))}
+  sel.value=ms.has(b.body)?b.body:sel.options[0].value;syncCol();resetCam()}
+ catch(e){if(t!==token)return;ld.classList.add('on');ld.innerHTML='Gagal memuat '+b.file+'.<br>Pastikan file ada di folder <b>models/</b> dan halaman dibuka lewat server (bukan file://), mis. <code>python -m http.server</code>.'}}
+function syncCol(){const x=cur&&mats(cur).get($('mat').value);if(x)$('col').value='#'+x.color.getHexString()}
+$('mat').onchange=syncCol;
+$('col').oninput=e=>{const x=mats(cur).get($('mat').value);if(!x)return;x.color.set(e.target.value);const c=store.get('dr_cfg_'+curB.id,{});c[x.name]=x.color.getHex();store.set('dr_cfg_'+curB.id,c)};
+$('rst').onclick=()=>{if(!cur)return;const o=orig.get(curB.id);mats(cur).forEach((x,k)=>x.color.setHex(o[k]));store.set('dr_cfg_'+curB.id,{});syncCol()};
+function resetCam(){const d=window.innerWidth<760?5.2:4;cam.position.set(d*.75,1.6,d*.75);ctl.target.set(0,.65,0);ctl.update()}
+$('bRes').onclick=resetCam;
+BIKES.forEach(b=>{const e=document.createElement('button');e.dataset.id=b.id;e.innerHTML=b.name+'<small>'+b.cat+'</small>';e.onclick=()=>show(b);$('list').appendChild(e)});
+function go(w){$('menu').classList.toggle('on',w==='m');$('g').classList.toggle('on',w==='g');ctl.autoRotate=w==='m'||w==='g';ctl.autoRotateSpeed=1.2;ctl.enableZoom=w==='g';
+ if(w==='g'&&curB)ctl.target.set(0,.65,0)}
+async function start(){go('m');const id=store.get('dr_bike',BIKES[0].id);const b=BIKES.find(x=>x.id===id)||BIKES[0];await show(b);ctl.autoRotate=true}
+$('bGar').onclick=()=>go('g');$('bBack').onclick=()=>go('m');
+$('bSet').onclick=()=>{const k=Object.keys(Q);qn=k[(k.indexOf(qn)+1)%k.length];store.set('dr_q',qn);applyQ()};
+$('bSel').onclick=()=>{store.set('dr_bike',curB.id);toast(curB.name+' dipilih. Dipakai di gameplay mulai Tahap 3.')};
+$('bPlay').onclick=()=>{store.set('dr_bike',curB.id);toast('Membuka game lama. Motor terpilih belum dipakai di sana (Tahap 3).');setTimeout(()=>location.href='Drag_Racing_Motor_3D.html',1800)};
+addEventListener('keydown',e=>{if($('g').classList.contains('on')){const i=BIKES.indexOf(curB);if(e.key==='ArrowRight')show(BIKES[(i+1)%BIKES.length]);if(e.key==='ArrowLeft')show(BIKES[(i+BIKES.length-1)%BIKES.length])}});
+r.setAnimationLoop(()=>{ctl.update();r.render(sc,cam)});applyQ();start();
+</script></body></html>
