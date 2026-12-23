@@ -232,7 +232,7 @@ for(let i=0;i<220;i++){const h=rnd(6,26);o.position.set(rnd(-60,1200),h/2,(i%5?-
  const go=()=>new T.GLTFLoader().load(paths[i],g=>{
   const types=g.scene.children.map(n=>{const ms=[];n.traverse(o=>{if(o.isMesh)ms.push(o)});const sz=new T.Box3().setFromObject(n).getSize(new T.Vector3());return{ms,w:sz.z*K,list:[]}}).filter(t=>t.ms.length);
   if(!types.length)return;const o=new T.Object3D();
-  for(const s of[1,-1]){let x=-30;while(x<1160){const t=types[Math.floor(Math.random()*types.length)],sc=R_(.9,1.15),w=t.w*sc;t.list.push({x:x+w/2,z:s*R_(24,30),s,sc});x+=w+R_(2,8)}}
+  for(const s of[1,-1]){let x=-30;while(x<1160){const t=types[Math.floor(Math.random()*types.length)],sc=R_(.9,1.15),w=t.w*sc;t.list.push({x:x+w/2,z:s*26,s,sc});x+=w}}
   types.forEach(t=>{if(!t.list.length)return;t.ms.forEach(m=>{const mt=m.material.clone();TOD.regB(mt);mt.metalness=0;mt.roughness=1;
    const im=new T.InstancedMesh(m.geometry,mt,t.list.length);im.frustumCulled=false;
    t.list.forEach((a,j)=>{o.position.set(a.x,0,a.z);o.rotation.set(0,a.s*Math.PI/2,0);o.scale.setScalar(K*a.sc);o.updateMatrix();im.setMatrixAt(j,o.matrix)});
@@ -268,11 +268,11 @@ const me=makeBike(0xff6a00,paint(0xffcc00),false),foe=makeBike(0x67ccff,paint(0x
 // ===== Motor pilihan dari garasi (GLB) =====
 // fwd = putaran Y agar bagian depan motor menghadap +X (arah balap); len = panjang total (unit game)
 const BIKECFG={
- chopper:{file:'chopper.glb',lite:'chopper_lite.glb',yaw:Math.PI,wheels:true,lean:-.05},
- bobber:{file:'bobber.glb',yaw:Math.PI/2,len:2.15,hip:[-.5,.77],lean:-.12},
- anya:{file:'anya.glb',yaw:Math.PI/2,len:2.15,hip:[-.2,.78],lean:-.45},
- motor_drag:{file:'motor_drag.glb',yaw:0,wheels:true,lean:-.5,wre:{rt:/^Roda_Belakang$/,ft:/^Roda_Depan$/,r:/^Roda_Belakang$/,f:/^Roda_Depan$/,seat:/^Jok$/}},
- crf450:{file:'crf450_lite.glb',yaw:0,len:2.15,hip:[-.28,.9],lean:-.25}};
+ chopper:{file:'chopper.glb',lite:'chopper_lite.glb',yaw:Math.PI,wheels:true,lean:-.05,att:{seat:[7.2,7.34,.82],hand:[[3.94,14.46,4.22],[3.94,14.46,-2.18]],foot:[[0,3.9,4.27],[0,3.9,-1.73]]}},
+ bobber:{file:'bobber.glb',yaw:Math.PI/2,len:2.15,hip:[-.5,.77],lean:-.12,rs:1.12,att:{seat:[0,.321,-1.176],hand:[[.71,.971,.609],[-.711,.97,.608]],foot:[[.399,-.739,-.23],[-.399,-.739,-.229]]}},
+ anya:{file:'anya.glb',yaw:Math.PI/2,len:2.15,hip:[-.2,.78],lean:-.45,rs:1.08,att:{seat:[.013,1.264,-.353],hand:[[.238,1.561,1.062],[-.274,1.563,1.088]],foot:[[.401,.381,-.411],[-.406,.345,-.39]]}},
+ motor_drag:{file:'motor_drag.glb',yaw:0,wheels:true,lean:-.5,rs:1.12,att:{seat:[-.3,.72,0],hand:[[.257,.651,.191],[.259,.651,-.193]],foot:[[-.334,.257,.158],[-.333,.258,-.158]]},wre:{rt:/^Roda_Belakang$/,ft:/^Roda_Depan$/,r:/^Roda_Belakang$/,f:/^Roda_Depan$/,seat:/^Jok$/}},
+ crf450:{file:'crf450_lite.glb',yaw:0,len:2.15,hip:[-.28,.9],lean:-.25,rs:1.05,att:{seat:[-4.343,2.122,.005],hand:[[-2.48,3.06,1.01],[-2.481,3.061,-1.002]],foot:[[-3.672,.831,.608],[-3.672,.832,-.589]]}}};
 function loadSelected(){let id;try{id=JSON.parse(localStorage.getItem('dr_bike'))}catch(e){}
  const c=BIKECFG[id];if(!c)return;const f=c.lite&&navigator.maxTouchPoints>0&&Math.min(innerWidth,innerHeight)<900?c.lite:c.file,paths=['models/'+f,f];
  LOAD.setVehicle(id);const tr=LOAD.task('rider','pembalap',true,1,null),tk=LOAD.task('bike','motor '+id,true,3,()=>go(0));
@@ -296,6 +296,7 @@ function useGLB(v,scene,c,id){
  // sembunyikan sasis prosedural, pertahankan pembalap
  const hide=n=>n.children.forEach(ch=>{if(ch===hip)return;let a=false;for(let p=hip.parent;p;p=p.parent)if(p===ch)a=true;a?hide(ch):ch.visible=false});hide(k);
  k.add(holder);const fin=box(holder);
+ v.att=null;if(c.att){const mkp=p=>{const o=new T.Object3D();o.position.set(p[0],p[1],p[2]);scene.add(o);return o};v.att={seat:mkp(c.att.seat),hand:c.att.hand.map(mkp),foot:c.att.foot.map(mkp)};holder.updateMatrixWorld(true)}
  if(c.wheels){const sb=box(find(W_.seat)[0]).getCenter(new T.Vector3()),st=box(find(W_.seat)[0]);hip.position.set(sb.x,st.max.y+.13,0)}
  else hip.position.set(c.hip[0],c.hip[1]+.13,0);
  v.tip=[fin.min.x-.05,.35,.15];loadRider(v,k,hip,c,holder);
@@ -320,7 +321,7 @@ function loadRider(v,k,hip,c,holder){
   const grip=new T.Vector3(sn?sx/sn:x0+.7*L,sn?sy/sn:y0+.8*H,Math.min(Math.max(gz*.9,.2),.34));
   const peg=new T.Vector3(x0+.46*L,y0+.28*H,.21);
   // 2) pasang model, skala 1,75 m, hadap +X, panggul di titik hip
-  const rg=new T.Group(),sc=g.scene;hip.add(rg);sc.scale.setScalar(.351);sc.rotation.y=Math.PI/2;rg.add(sc);
+  const rg=new T.Group(),sc=g.scene;hip.add(rg);sc.scale.setScalar(.351*(c.rs||1));sc.rotation.y=Math.PI/2;rg.add(sc);
   const bone={};sc.traverse(o=>{if(o.isBone)bone[o.name]=o;if(o.isSkinnedMesh){o.frustumCulled=false;const m=o.material;if(m&&m.color)m.color.multiplyScalar(.85)}});
   rg.updateMatrixWorld(true);const pel=bone.bacino.getWorldPosition(new T.Vector3());rg.worldToLocal(pel);sc.position.sub(pel);
   Object.values(bone).forEach(b=>{b.userData.q0=b.quaternion.clone()});rg.updateMatrixWorld(true);
@@ -344,20 +345,40 @@ function loadRider(v,k,hip,c,holder){
    const Bn=A.clone().add(dir.clone().multiplyScalar(l1*Math.cos(ang))).add(sdv.multiplyScalar(l1*Math.sin(ang)));
    aim(u,A,B,Bn);aim(l,wp(l),wp(e),T_)}
   const kw=p=>k.localToWorld(p.clone());
+  // titik tempel (attachment) per motor dari c.att; cadangan: perkiraan dari bentuk motor
+  let SE=null,H2=null,F2=null;
+  if(v.att){const kp=o=>k.worldToLocal(o.getWorldPosition(new T.Vector3()));SE=kp(v.att.seat);H2=v.att.hand.map(kp).sort((a,b)=>b.z-a.z);F2=v.att.foot.map(kp).sort((a,b)=>b.z-a.z);hip.position.set(SE.x,SE.y+.12,SE.z)}
+  const HT=s=>H2?H2[s>0?0:1].clone():new T.Vector3(grip.x,grip.y,s*grip.z),FT=s=>F2?F2[s>0?0:1].clone():new T.Vector3(peg.x,peg.y,s*peg.z);
+  const spine=lean=>{Object.values(bone).forEach(b=>b.quaternion.copy(b.userData.q0));rg.updateMatrixWorld(true);const ax=new T.Vector3(0,0,1).applyQuaternion(hip.getWorldQuaternion(Q));
+   [['bacino',.15],['addome',.3],['schiena',.3],['collo',-.35],['testa',-.3]].forEach(([n,f])=>{if(bone[n])rotW(bone[n],ax,lean*f)})};
+  // condongkan badan secukupnya sampai kedua tangan bisa meraih setang
+  rg.updateMatrixWorld(true);const reach=wp(bone.bicipite_R).distanceTo(wp(bone.avambraccio_R))+wp(bone.avambraccio_R).distanceTo(wp(bone.mano_R));
+  let extra=0;
+  if(H2){// cari kombinasi geser pinggul ke depan + condong badan minimum agar kedua tangan sampai setang
+   const okAt=e=>{spine((c.lean||0)+e);return['R','L'].every(n=>wp(bone['bicipite_'+n]).distanceTo(kw(HT(sd[n])))<=reach*.96)};
+   let found=false;
+   for(let sh=0;sh<=.4&&!found;sh+=.03){hip.position.set(SE.x+sh,SE.y+.12,SE.z);for(let e=0;e>=-1.15;e-=.05){if(okAt(e)){extra=e;found=true;break}}}
+   if(!found){hip.position.set(SE.x+.4,SE.y+.12,SE.z);extra=-1.15;console.warn('tangan belum terjangkau:',c.file)}}
+  let DBG=null;
+  const dbgMk=()=>{const g=new T.Group(),sp=[];for(let n=0;n<5;n++){const m=new T.Mesh(new T.SphereGeometry(.03,10,8),new T.MeshBasicMaterial({color:0x00ff00,depthTest:false}));m.renderOrder=999;g.add(m);sp.push(m)}
+   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(new Float32Array(24),3));const ls=new T.LineSegments(geo,new T.LineBasicMaterial({color:0xffff00,depthTest:false}));ls.renderOrder=999;ls.frustumCulled=false;g.add(ls);S.add(g);return{g,sp,ls}};
   v.rig=()=>{
-   Object.values(bone).forEach(b=>b.quaternion.copy(b.userData.q0));rg.updateMatrixWorld(true);
-   const ax=new T.Vector3(0,0,1).applyQuaternion(hip.getWorldQuaternion(Q)),kq=k.getWorldQuaternion(new T.Quaternion()),lean=(c.lean||0)+v.tor.rotation.z;
-   [['bacino',.15],['addome',.3],['schiena',.3],['collo',-.35],['testa',-.3]].forEach(([n,f])=>{if(bone[n])rotW(bone[n],ax,lean*f)});
-   const w=Math.min(1,Math.max(0,(v.arm[1].rotation.z-.8)/1.4));
+   const kq=k.getWorldQuaternion(new T.Quaternion());spine((c.lean||0)+extra+v.tor.rotation.z);
+   const w=Math.min(1,Math.max(0,(v.arm[1].rotation.z-.8)/1.4)),tw=[];
    ['R','L'].forEach(n=>{
-    const s=sd[n],up=(s>0&&w>0)?w:0,tgt=new T.Vector3(grip.x,grip.y+.85*up,s*(grip.z+.1*up));
-    ik(bone['bicipite_'+n],bone['avambraccio_'+n],bone['mano_'+n],kw(tgt),new T.Vector3(-.2,-.5,s).applyQuaternion(kq));
-    ik(bone['gamba_'+n],bone['polpaccio_'+n],bone['piede_'+n],kw(new T.Vector3(peg.x,peg.y,s*peg.z)),new T.Vector3(1,.15,s*.5).applyQuaternion(kq))});
-  };
+    const s=sd[n],up=(s>0&&w>0)?w:0,g0=HT(s);g0.y+=.85*up;g0.z+=s*.1*up;
+    const tW=kw(g0),sh=wp(bone['bicipite_'+n]);tW.add(sh.clone().sub(tW).normalize().multiplyScalar(.035));
+    ik(bone['bicipite_'+n],bone['avambraccio_'+n],bone['mano_'+n],tW,new T.Vector3(-.2,-.5,s).applyQuaternion(kq));tw.push([tW,bone['mano_'+n]]);
+    const fW=kw(FT(s));ik(bone['gamba_'+n],bone['polpaccio_'+n],bone['piede_'+n],fW,new T.Vector3(1,.15,s*.5).applyQuaternion(kq));tw.push([fW,bone['piede_'+n]])});
+   if(window.DR_DEBUG){if(!DBG)DBG=dbgMk();DBG.g.visible=true;const pa=DBG.ls.geometry.attributes.position.array;
+    tw.forEach(([t,b],j)=>{const e=wp(b),ok=e.distanceTo(t)<.04;DBG.sp[j].position.copy(t);DBG.sp[j].material.color.setHex(ok?0x00ff00:0xff2020);pa.set([e.x,e.y,e.z,t.x,t.y,t.z],j*6)});
+    if(SE)DBG.sp[4].position.copy(kw(SE));DBG.ls.geometry.attributes.position.needsUpdate=true}
+   else if(DBG)DBG.g.visible=false};
   v.rig();
  }
 }
 {const tb=$('cam').cloneNode(false);tb.id='tod';$('cam').after(tb);tb.textContent=TOD.set(TOD.saved(),true);tb.onclick=()=>{tb.textContent=TOD.next()}}
+{const db=$('cam').cloneNode(false);db.id='dbg';$('cam').after(db);window.DR_DEBUG=/[?&]debug=1/.test(location.search);const lb=()=>{db.textContent='Debug: '+(window.DR_DEBUG?'nyala':'mati')};lb();db.onclick=()=>{window.DR_DEBUG=!window.DR_DEBUG;lb()}}
 document.body.insertAdjacentHTML('beforeend','<a href="index.html" style="position:fixed;top:10px;left:10px;z-index:9;color:#fff;background:#000a;padding:10px 14px;border-radius:10px;font:600 13px system-ui;text-decoration:none">&#9664; GARASI</a>');
 
 loadSelected();
