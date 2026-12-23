@@ -55,7 +55,7 @@ b{font-size:15px}
 <script>
 // ===== Layar loading: progres dari unduhan nyata (bukan animasi palsu) =====
 const LOAD=(()=>{
- const MAN={"anya.glb": 6227460, "bobber.glb": 7101332, "buildings.glb": 825104, "chopper.glb": 18712368, "chopper_lite.glb": 10492164, "crf450_lite.glb": 7439568, "rider.glb": 2045764, "streetlamp.glb": 159172},tasks={},order=[];let ready=false,fin=false,tip=0;
+ const MAN={"anya.glb": 6227460, "motor_drag.glb": 10372372, "bobber.glb": 7101332, "buildings.glb": 825104, "chopper.glb": 18712368, "chopper_lite.glb": 10492164, "crf450_lite.glb": 7439568, "rider.glb": 2045764, "streetlamp.glb": 159172},tasks={},order=[];let ready=false,fin=false,tip=0;
  const TIPS=['Lepas gas sebelum pindah gigi supaya RPM tidak melewati batas.','Start terbaik: tahan RPM di dekat batas sebelum lampu hijau.','Motor bisa diganti dan diwarnai di Garasi.','Kalau layar terasa berat, turunkan kualitas di Settings garasi.'];
  const el=document.createElement('div');el.id='loadscr';
  el.style.cssText='position:fixed;inset:0;z-index:9999;background:#0b0d10;color:#e8ecf0;font:15px system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;transition:opacity .5s';
@@ -271,6 +271,7 @@ const BIKECFG={
  chopper:{file:'chopper.glb',lite:'chopper_lite.glb',yaw:Math.PI,wheels:true,lean:-.05},
  bobber:{file:'bobber.glb',yaw:Math.PI/2,len:2.15,hip:[-.5,.77],lean:-.12},
  anya:{file:'anya.glb',yaw:Math.PI/2,len:2.15,hip:[-.2,.78],lean:-.45},
+ motor_drag:{file:'motor_drag.glb',yaw:0,wheels:true,lean:-.5,wre:{rt:/^Roda_Belakang$/,ft:/^Roda_Depan$/,r:/^Roda_Belakang$/,f:/^Roda_Depan$/,seat:/^Jok$/}},
  crf450:{file:'crf450_lite.glb',yaw:0,len:2.15,hip:[-.28,.9],lean:-.25}};
 function loadSelected(){let id;try{id=JSON.parse(localStorage.getItem('dr_bike'))}catch(e){}
  const c=BIKECFG[id];if(!c)return;const f=c.lite&&navigator.maxTouchPoints>0&&Math.min(innerWidth,innerHeight)<900?c.lite:c.file,paths=['models/'+f,f];
@@ -280,8 +281,9 @@ function useGLB(v,scene,c,id){
  const holder=new T.Group(),k=v.fw.parent,hip=v.tor.parent,box=o=>new T.Box3().setFromObject(o),find=re=>{const a=[];scene.traverse(o=>{const n=(o.userData&&o.userData.name)||o.name;if(n&&re.test(n))a.push(o)});return a};
  holder.add(scene);scene.rotation.y=c.yaw;holder.updateMatrixWorld(true);
  scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{m.side=T.DoubleSide})}});
+ const W_=c.wre||{rt:/^tire\.back$/,ft:/^tire\.front$/,r:/^(tire\.back|wheel\.(hub|rim)\.back|spoke\.r|break\.disk\.back|sprocket\.r)$/,f:/^(tire\.front|wheel\.(hub|rim)\.front|spoke\.f|break\.disk\.front)$/,seat:/^seat$/};
  let cR,cF,rad,s,all;
- if(c.wheels){const tr=find(/^tire\.back$/)[0],tf=find(/^tire\.front$/)[0];
+ if(c.wheels){const tr=find(W_.rt)[0],tf=find(W_.ft)[0];
   cR=box(tr).getCenter(new T.Vector3());cF=box(tf).getCenter(new T.Vector3());scene.rotation.y+=Math.atan2(cF.z-cR.z,cF.x-cR.x);holder.updateMatrixWorld(true);
   cR=box(tr).getCenter(new T.Vector3());cF=box(tf).getCenter(new T.Vector3());rad=box(tr).getSize(new T.Vector3()).y/2;s=WR/rad;
   holder.scale.setScalar(s);holder.position.set(-.72-cR.x*s,WR-cR.y*s,-cR.z*s)}
@@ -289,12 +291,12 @@ function useGLB(v,scene,c,id){
  holder.updateMatrixWorld(true);
  // roda chopper: kelompokkan bagian roda ke grup di poros agar berputar tepat
  const mk=(re,ctr)=>{const g=new T.Group();holder.add(g);g.position.copy(ctr);holder.updateMatrixWorld(true);find(re).forEach(o=>g.attach(o));return g};
- if(c.wheels){v.rw=mk(/^(tire\.back|wheel\.(hub|rim)\.back|spoke\.r|break\.disk\.back|sprocket\.r)$/,cR);v.fw=mk(/^(tire\.front|wheel\.(hub|rim)\.front|spoke\.f|break\.disk\.front)$/,cF)}
+ if(c.wheels){v.rw=mk(W_.r,cR);v.fw=mk(W_.f,cF)}
  else{v.rw=new T.Group();v.fw=new T.Group()}   // tanpa node roda bernama: roda tidak berputar
  // sembunyikan sasis prosedural, pertahankan pembalap
  const hide=n=>n.children.forEach(ch=>{if(ch===hip)return;let a=false;for(let p=hip.parent;p;p=p.parent)if(p===ch)a=true;a?hide(ch):ch.visible=false});hide(k);
  k.add(holder);const fin=box(holder);
- if(c.wheels){const sb=box(find(/^seat$/)[0]).getCenter(new T.Vector3()),st=box(find(/^seat$/)[0]);hip.position.set(sb.x,st.max.y+.13,0)}
+ if(c.wheels){const sb=box(find(W_.seat)[0]).getCenter(new T.Vector3()),st=box(find(W_.seat)[0]);hip.position.set(sb.x,st.max.y+.13,0)}
  else hip.position.set(c.hip[0],c.hip[1]+.13,0);
  v.tip=[fin.min.x-.05,.35,.15];loadRider(v,k,hip,c,holder);
  // pantulan untuk logam + warna kustom dari garasi
@@ -324,6 +326,11 @@ function loadRider(v,k,hip,c,holder){
   Object.values(bone).forEach(b=>{b.userData.q0=b.quaternion.clone()});rg.updateMatrixWorld(true);
   const side=n=>{const a=bone['mano_'+n].getWorldPosition(new T.Vector3()),b=bone['mano_'+(n=='R'?'L':'R')].getWorldPosition(new T.Vector3());return k.worldToLocal(a).z>k.worldToLocal(b).z?1:-1};
   const sd={R:side('R'),L:-side('R')};
+  // perlengkapan pilihan dari garasi (helm/topi/kacamata): dipasang ke tulang kepala
+  let eq={};try{eq=JSON.parse(localStorage.getItem('dr_equip'))||{}}catch(e){}
+  [eq.head,eq.eyes].filter(Boolean).forEach(id=>{const tk=LOAD.task('gear:'+id,'perlengkapan',false,.3,null),pp=['models/gear_'+id+'.glb','gear_'+id+'.glb'];let j=0;
+   const go2=()=>new T.GLTFLoader().load(pp[j],gg=>{try{sc.add(gg.scene);sc.updateMatrixWorld(true);gg.scene.traverse(o=>{if(o.isMesh)o.frustumCulled=false});bone.testa.attach(gg.scene);tk.done()}catch(e){console.error(e);tk.fail('Gagal memasang '+id)}},e=>tk.prog(LOAD.frac(e,'gear_'+id+'.glb')),()=>{if(++j<pp.length)go2();else tk.fail(id+' tidak ditemukan')});
+   tk.run=()=>{j=0;go2()};go2()});
   v.tor.visible=false;v.legs.forEach(l=>{l[0].visible=false});
   const Q=new T.Quaternion(),wp=b=>b.getWorldPosition(new T.Vector3());
   function rotW(b,axis,ang){b.parent.updateWorldMatrix(true,false);const pq=b.parent.getWorldQuaternion(new T.Quaternion()),qw=new T.Quaternion().setFromAxisAngle(axis,ang);

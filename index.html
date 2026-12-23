@@ -32,11 +32,13 @@ button:hover{border-color:var(--ac)}button.pri{background:var(--ac);border-color
 <button class="pri" id="bPlay">PLAY</button><button id="bGar">GARAGE</button><button id="bSet">SETTINGS: <span id="q">HIGH</span></button><button id="bCred">CREDITS</button></div><div id="cred" style="display:none;position:fixed;inset:0;z-index:5;background:#000d;overflow:auto;padding:6vw"><div style="max-width:560px;margin:auto;line-height:1.6;font-size:14px"><h2 style="margin-bottom:10px">CREDITS</h2>
 <p><b>Pembalap:</b> "Lowpoly man" oleh TiZeta (CC BY 3.0).</p><p><b>Honda CRF 450 (2014):</b> oleh frodovial, CC BY 3.0, non-komersial.</p>
 <p><b>Pohon pinus:</b> Pine Tree by TheMav. <b>Pohon berdaun lebar:</b> 3 Different Realistic Trees oleh TyroSmith. Keduanya CC0 menurut file lisensinya.</p>
-<p><b>Lampu jalan dan gedung:</b> Street Lights dan Street at Sunset.</p><p><b>Motor lain:</b> Blue Bobber, 70s Chopper, Baotian Sanya, dan Anya. Hak dan lisensi sesuai file asli dari pemilik aset.</p>
+<p><b>Lampu jalan dan gedung:</b> Street Lights dan Street at Sunset.</p><p><b>Helm, topi, kacamata:</b> vintage_racing_stuff 1.0. Lisensi sesuai file asli.</p><p><b>Motor lain:</b> Blue Bobber, 70s Chopper, Baotian Sanya, dan Anya. Hak dan lisensi sesuai file asli dari pemilik aset.</p>
 <p style="color:var(--mu)">Semua model dikonversi dari Blender ke GLB untuk game ini.</p><button id="bCredX" style="margin-top:14px">TUTUP</button></div></div>
 <div id="g" class="scr"><div class="pn"><div id="list"></div></div><div></div>
 <div class="pn" id="info"><h2 id="nm">-</h2><div id="cat" style="color:var(--mu)"></div><dl id="st"></dl><div id="cr" style="color:var(--mu);font-size:12px"></div>
 <label>Material yang diwarnai<select id="mat"></select></label><label>Warna<input type="color" id="col" value="#c0392b"></label>
+<label>Penutup kepala (tampil di gameplay)<select id="eqH"><option value="">Tanpa</option><option value="helm1">Helm vintage 1</option><option value="helm2">Helm vintage 2</option><option value="cap1">Topi pet 1</option><option value="cap2">Topi pet 2</option><option value="aviator">Topi kulit aviator</option></select></label>
+<label>Kacamata<select id="eqE"><option value="">Tanpa</option><option value="goggles1">Kacamata vintage 1</option><option value="goggles2">Kacamata vintage 2</option></select></label>
 <button id="rst" style="width:100%;margin-top:10px">Reset warna</button></div>
 <div id="bar"><button id="bBack">BACK TO MENU</button><button id="bRes">RESET KAMERA</button><button class="pri" id="bSel">SELECT</button></div></div>
 <div id="ld"></div><div id="toast"></div>
@@ -49,6 +51,7 @@ const BIKES=[
  {id:'chopper',name:'70s Chopper',cat:'Chopper',file:'chopper.glb',lite:'chopper_lite.glb',body:'Gastank'},
  {id:'bobber',name:'Blue Bobber',cat:'Bobber',file:'bobber.glb',body:'bike main color'},
  {id:'anya',name:'Anya',cat:'Custom',file:'anya.glb',body:''},
+ {id:'motor_drag',name:'Motor Drag 460',cat:'Drag',file:'motor_drag.glb',body:'orange'},
  {id:'crf450',name:'Honda CRF 450 (2014)',cat:'Motocross',file:'crf450_lite.glb',body:'',credit:'Model: frodovial (CC BY 3.0, non-komersial)'}];
 const $=id=>document.getElementById(id);
 const store={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -99,6 +102,7 @@ BIKES.forEach(b=>{const e=document.createElement('button');e.dataset.id=b.id;e.i
 function go(w){$('menu').classList.toggle('on',w==='m');$('g').classList.toggle('on',w==='g');ctl.autoRotate=w==='m'||w==='g';ctl.autoRotateSpeed=1.2;ctl.enableZoom=w==='g';
  if(w==='g'&&curB)ctl.target.set(0,.65,0)}
 async function start(){go('m');const id=store.get('dr_bike',BIKES[0].id);const b=BIKES.find(x=>x.id===id)||BIKES[0];await show(b);ctl.autoRotate=true}
+{const e0=store.get('dr_equip',{});$('eqH').value=e0.head||'';$('eqE').value=e0.eyes||'';const sv=()=>store.set('dr_equip',{head:$('eqH').value,eyes:$('eqE').value});$('eqH').onchange=sv;$('eqE').onchange=sv}
 $('bGar').onclick=()=>go('g');$('bCred').onclick=()=>{$('cred').style.display='block'};$('bCredX').onclick=()=>{$('cred').style.display='none'};$('bBack').onclick=()=>go('m');
 $('bSet').onclick=()=>{const k=Object.keys(Q);qn=k[(k.indexOf(qn)+1)%k.length];store.set('dr_q',qn);applyQ()};
 $('bSel').onclick=()=>{store.set('dr_bike',curB.id);toast(curB.name+' dipilih. Dipakai di gameplay mulai Tahap 3.')};
