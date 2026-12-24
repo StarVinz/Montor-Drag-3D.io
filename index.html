@@ -2,34 +2,55 @@
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Motor Drag Racing 3D - Garasi</title>
-<style>
-:root{--bg:#0b0d10;--pn:#14181d;--ln:#262c34;--tx:#e8ecf0;--mu:#8a95a1;--ac:#ff6a1a}
-*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx);font:15px system-ui,sans-serif}
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet"><style>
+:root{--ink:#1d1b3b;--cream:#fff6dc;--yel:#ffd23f;--org:#ff7a1a;--red:#ff4d4d;--blu:#3ba8ff;--mu:#6b6a8f;--bounce:cubic-bezier(.34,1.56,.64,1)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#0b0d10;color:var(--ink);font:600 15px 'Fredoka','Trebuchet MS','Arial Rounded MT Bold',system-ui,sans-serif}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .scr{position:fixed;inset:0;display:none;pointer-events:none}.scr.on{display:block}.scr *{pointer-events:auto}
-button,select{font:inherit;color:var(--tx);background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:14px 18px;min-height:48px;cursor:pointer}
-button:hover{border-color:var(--ac)}button.pri{background:var(--ac);border-color:var(--ac);color:#111;font-weight:700}
-#menu{display:none;position:fixed;inset:0;z-index:2;flex-direction:column;justify-content:center;gap:12px;padding:8vw;background:linear-gradient(90deg,#000c,#0000 70%);pointer-events:none}
+button,select{font:inherit;font-weight:700;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:16px;padding:12px 18px;min-height:50px;cursor:pointer;box-shadow:0 5px 0 var(--ink);transition:transform .22s var(--bounce),box-shadow .22s var(--bounce),background .15s}
+button:hover{transform:translateY(-2px);box-shadow:0 7px 0 var(--ink)}
+button:active,button.pop{transform:translateY(4px) scale(.96);box-shadow:0 1px 0 var(--ink);transition-duration:.05s}
+button.pri{background:var(--org);color:#fff;text-shadow:0 2px 0 var(--ink)}
+@keyframes pop{0%{transform:scale(.6) translateY(14px);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@keyframes drop{0%{transform:translateY(-40px) rotate(-8deg);opacity:0}70%{transform:translateY(6px) rotate(-2deg)}100%{transform:translateY(0) rotate(-3deg);opacity:1}}
+@keyframes wig{0%,100%{transform:rotate(0)}30%{transform:rotate(-1.5deg)}60%{transform:rotate(1.5deg)}}
+#menu{display:none;position:fixed;inset:0;z-index:2;flex-direction:column;justify-content:center;gap:14px;padding:8vw;background:linear-gradient(90deg,#1d1b3bd9,#1d1b3b00 72%);pointer-events:none}
+#menu::before{content:"";position:absolute;left:0;top:0;bottom:0;width:14px;background:repeating-linear-gradient(180deg,var(--yel) 0 28px,var(--ink) 28px 56px)}
 #menu.on{display:flex}#menu *{pointer-events:auto}
-#menu h1{font-size:clamp(28px,6vw,56px);letter-spacing:.08em;line-height:1}#menu h1 b{color:var(--ac)}
-#menu p{color:var(--mu);margin-bottom:12px}#menu button{width:min(280px,100%);text-align:left}
-#g{display:none;grid-template-columns:230px 1fr 250px;grid-template-rows:1fr auto;padding:12px;gap:12px;pointer-events:none}
+#menu h1{font-weight:700;font-size:clamp(36px,9vw,72px);line-height:.95;color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:0 6px 0 var(--ink);transform:rotate(-3deg);animation:drop .7s var(--bounce) both}
+#menu h1 b{color:var(--yel)}
+#menu p{color:#fff;text-shadow:0 2px 0 var(--ink);margin-bottom:10px}
+#menu button{width:min(300px,100%);text-align:left;font-size:18px;animation:pop .5s var(--bounce) both}
+#menu button:nth-of-type(1){animation-delay:.15s;background:var(--org);color:#fff;text-shadow:0 2px 0 var(--ink)}
+#menu button:nth-of-type(2){animation-delay:.22s;background:var(--blu)}
+#menu button:nth-of-type(3){animation-delay:.29s;background:var(--yel)}
+#menu button:nth-of-type(4){animation-delay:.36s}
+#g{display:none;grid-template-columns:240px 1fr 270px;grid-template-rows:1fr auto;padding:12px;gap:14px;pointer-events:none}
 #g.on{display:grid}#g>*{pointer-events:auto}
-.pn{background:#14181dd9;border:1px solid var(--ln);border-radius:14px;padding:14px;backdrop-filter:blur(6px);overflow:auto}
-#list{display:flex;flex-direction:column;gap:8px}#list button{text-align:left}#list button.sel{border-color:var(--ac);background:#2a1a10}
-#list small{display:block;color:var(--mu)}
-#info{grid-column:3;grid-row:1}#bar{grid-column:1/4;grid-row:2;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
-#info h2{margin-bottom:4px}#info dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:10px 0;color:var(--mu)}#info dd{color:var(--tx);text-align:right}
-#info label{display:block;margin-top:12px;color:var(--mu);font-size:13px}#info select,#info input{width:100%;margin-top:4px}
-#info input[type=color]{height:48px;padding:4px}
-#ld{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;display:none;max-width:80vw;background:#000a;padding:16px 22px;border-radius:12px}
-#ld.on{display:block}#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#000d;padding:10px 16px;border-radius:10px;opacity:0;transition:.3s;pointer-events:none;max-width:90vw;text-align:center}#toast.on{opacity:1}
-@media(max-width:760px){#g{grid-template-columns:1fr;grid-template-rows:auto 1fr auto auto}#list{flex-direction:row;overflow:auto}#list button{min-width:150px}
-#info{grid-column:1;grid-row:3;max-height:34vh}#bar{grid-column:1;grid-row:4}#menu{padding:6vw}}
+.pn{background:var(--cream);border:4px solid var(--ink);border-radius:24px;box-shadow:0 8px 0 var(--ink);padding:14px;overflow:auto;color:var(--ink)}
+#g.on .pn{animation:pop .5s var(--bounce) both}#g.on #info{animation-delay:.1s}
+#list{display:flex;flex-direction:column;gap:10px}#list button{text-align:left;padding:10px 14px}
+#list button.sel{background:var(--yel);animation:wig .5s}
+#list small{display:block;color:var(--mu);font-weight:600}
+#info{grid-column:3;grid-row:1}#bar{grid-column:1/4;grid-row:2;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:center}
+#bar #bBack{background:var(--red);color:#fff;text-shadow:0 2px 0 var(--ink)}#bar #bRes{background:var(--blu)}
+#info h2{margin-bottom:2px;font-size:22px}#info dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:10px 0;color:var(--mu)}#info dd{color:var(--ink);text-align:right}
+#info label{display:block;margin-top:12px;color:var(--ink);font-size:13px}#info select,#info input{width:100%;margin-top:4px}
+#info select{padding:8px 12px;min-height:44px}#info input[type=color]{height:48px;padding:4px;background:#fff;border:3px solid var(--ink);border-radius:14px}
+#ld{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;display:none;max-width:80vw;background:var(--cream);border:4px solid var(--ink);border-radius:20px;box-shadow:0 6px 0 var(--ink);padding:16px 22px;z-index:3}
+#ld.on{display:block}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) scale(.8);background:var(--ink);color:#fff;border:3px solid #fff;padding:10px 18px;border-radius:16px;opacity:0;transition:.3s var(--bounce);pointer-events:none;max-width:90vw;text-align:center;z-index:6}
+#toast.on{opacity:1;transform:translateX(-50%) scale(1)}
+#cred{display:none;position:fixed;inset:0;z-index:5;background:#1d1b3bcc;overflow:auto;padding:6vw}
+#cred>div{max-width:560px;margin:auto;line-height:1.6;font-size:15px;background:var(--cream);border:4px solid var(--ink);border-radius:24px;box-shadow:0 8px 0 var(--ink);padding:20px;animation:pop .45s var(--bounce) both}
+#cred h2{margin-bottom:10px}#cred p{margin-bottom:8px}
+@media(max-width:760px){#g{grid-template-columns:1fr;grid-template-rows:auto 1fr auto auto}#list{flex-direction:row;overflow:auto;padding-bottom:6px}#list button{min-width:150px}
+#info{grid-column:1;grid-row:3;max-height:34vh}#bar{grid-column:1;grid-row:4}#menu{padding:6vw 6vw 6vw 9vw}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="menu" class="on"><h1>MOTOR<br><b>DRAG RACING</b></h1><p>Garasi 3D dengan aset Blender milikmu</p>
-<button class="pri" id="bPlay">PLAY</button><button id="bGar">GARAGE</button><button id="bSet">SETTINGS: <span id="q">HIGH</span></button><button id="bCred">CREDITS</button></div><div id="cred" style="display:none;position:fixed;inset:0;z-index:5;background:#000d;overflow:auto;padding:6vw"><div style="max-width:560px;margin:auto;line-height:1.6;font-size:14px"><h2 style="margin-bottom:10px">CREDITS</h2>
+<button class="pri" id="bPlay">&#9654; PLAY</button><button id="bGar">&#128736;&#65039; GARAGE</button><button id="bSet">&#9881;&#65039; SETTINGS: <span id="q">HIGH</span></button><button id="bCred">&#11088; CREDITS</button></div><div id="cred"><div><h2 style="margin-bottom:10px">CREDITS</h2>
 <p><b>Pembalap:</b> "Lowpoly man" oleh TiZeta (CC BY 3.0).</p><p><b>Honda CRF 450 (2014):</b> oleh frodovial, CC BY 3.0, non-komersial.</p>
 <p><b>Pohon pinus:</b> Pine Tree by TheMav. <b>Pohon berdaun lebar:</b> 3 Different Realistic Trees oleh TyroSmith. Keduanya CC0 menurut file lisensinya.</p>
 <p><b>Lampu jalan dan gedung:</b> Street Lights dan Street at Sunset.</p><p><b>Helm, topi, kacamata:</b> vintage_racing_stuff 1.0. Lisensi sesuai file asli.</p><p><b>Motor lain:</b> Blue Bobber, 70s Chopper, Baotian Sanya, dan Anya. Hak dan lisensi sesuai file asli dari pemilik aset.</p>
@@ -40,7 +61,7 @@ button:hover{border-color:var(--ac)}button.pri{background:var(--ac);border-color
 <label>Penutup kepala (tampil di gameplay)<select id="eqH"><option value="">Tanpa</option><option value="helm1">Helm vintage 1</option><option value="helm2">Helm vintage 2</option><option value="cap1">Topi pet 1</option><option value="cap2">Topi pet 2</option><option value="aviator">Topi kulit aviator</option></select></label>
 <label>Kacamata<select id="eqE"><option value="">Tanpa</option><option value="goggles1">Kacamata vintage 1</option><option value="goggles2">Kacamata vintage 2</option></select></label>
 <button id="rst" style="width:100%;margin-top:10px">Reset warna</button></div>
-<div id="bar"><button id="bBack">BACK TO MENU</button><button id="bRes">RESET KAMERA</button><button class="pri" id="bSel">SELECT</button></div></div>
+<div id="bar"><button id="bBack">&#9664; BACK TO MENU</button><button id="bRes">&#127909; RESET KAMERA</button><button class="pri" id="bSel">&#10004; SELECT</button></div></div>
 <div id="ld"></div><div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -69,6 +90,8 @@ const floor=new THREE.Mesh(new THREE.CircleGeometry(14,64),new THREE.MeshStandar
 const ring=new THREE.Mesh(new THREE.RingGeometry(1.7,1.75,64),new THREE.MeshBasicMaterial({color:0xff6a1a}));ring.rotation.x=-Math.PI/2;ring.position.y=.002;sc.add(ring);
 function applyQ(){const q=Q[qn];r.setPixelRatio(Math.min(devicePixelRatio,q.pr));key.castShadow=q.sh>0;r.shadowMap.enabled=q.sh>0;if(q.sh){key.shadow.mapSize.set(q.sh,q.sh);if(key.shadow.map){key.shadow.map.dispose();key.shadow.map=null}}$('q').textContent=qn;size();sc.traverse(o=>{if(o.material)o.material.needsUpdate=true})}
 function size(){r.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',size);
+let _ac;function beep(f){try{_ac=_ac||new(window.AudioContext||window.webkitAudioContext)();const o=_ac.createOscillator(),g=_ac.createGain(),t=_ac.currentTime;o.type='triangle';o.frequency.setValueAtTime(f||520,t);o.frequency.exponentialRampToValueAtTime((f||520)*1.5,t+.08);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.1,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.14);o.connect(g);g.connect(_ac.destination);o.start(t);o.stop(t+.15)}catch(e){}}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(b){b.classList.add('pop');beep()}});['pointerup','pointercancel','pointerleave'].forEach(t=>document.addEventListener(t,()=>document.querySelectorAll('button.pop').forEach(b=>b.classList.remove('pop')),true));
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3500)}
 // loader + cache + dispose
 const gl=new THREE.GLTFLoader(),cache={};let cur=null,curB=null,orig=new Map(),token=0;
@@ -98,14 +121,14 @@ $('col').oninput=e=>{const x=mats(cur).get($('mat').value);if(!x)return;x.color.
 $('rst').onclick=()=>{if(!cur)return;const o=orig.get(curB.id);mats(cur).forEach((x,k)=>x.color.setHex(o[k]));store.set('dr_cfg_'+curB.id,{});syncCol()};
 function resetCam(){const d=window.innerWidth<760?5.2:4;cam.position.set(d*.75,1.6,d*.75);ctl.target.set(0,.65,0);ctl.update()}
 $('bRes').onclick=resetCam;
-BIKES.forEach(b=>{const e=document.createElement('button');e.dataset.id=b.id;e.innerHTML=b.name+'<small>'+b.cat+'</small>';e.onclick=()=>show(b);$('list').appendChild(e)});
+BIKES.forEach(b=>{const e=document.createElement('button');e.dataset.id=b.id;e.innerHTML=({Chopper:'&#127949;&#65039;',Bobber:'&#127949;&#65039;',Motocross:'&#127956;&#65039;',Drag:'&#128293;',Custom:'&#9881;&#65039;'}[b.cat]||'&#127949;&#65039;')+' '+b.name+'<small>'+b.cat+'</small>';e.onclick=()=>show(b);$('list').appendChild(e)});
 function go(w){$('menu').classList.toggle('on',w==='m');$('g').classList.toggle('on',w==='g');ctl.autoRotate=w==='m'||w==='g';ctl.autoRotateSpeed=1.2;ctl.enableZoom=w==='g';
  if(w==='g'&&curB)ctl.target.set(0,.65,0)}
 async function start(){go('m');const id=store.get('dr_bike',BIKES[0].id);const b=BIKES.find(x=>x.id===id)||BIKES[0];await show(b);ctl.autoRotate=true}
-{const e0=store.get('dr_equip',{});$('eqH').value=e0.head||'';$('eqE').value=e0.eyes||'';const sv=()=>store.set('dr_equip',{head:$('eqH').value,eyes:$('eqE').value});$('eqH').onchange=sv;$('eqE').onchange=sv}
+{const e0=store.get('dr_equip',{});$('eqH').value=e0.head||'';$('eqE').value=e0.eyes||'';const sv=()=>{store.set('dr_equip',{head:$('eqH').value,eyes:$('eqE').value});beep(640);toast('\u2714 Perlengkapan disimpan')};$('eqH').onchange=sv;$('eqE').onchange=sv}
 $('bGar').onclick=()=>go('g');$('bCred').onclick=()=>{$('cred').style.display='block'};$('bCredX').onclick=()=>{$('cred').style.display='none'};$('bBack').onclick=()=>go('m');
 $('bSet').onclick=()=>{const k=Object.keys(Q);qn=k[(k.indexOf(qn)+1)%k.length];store.set('dr_q',qn);applyQ()};
-$('bSel').onclick=()=>{store.set('dr_bike',curB.id);toast(curB.name+' dipilih. Dipakai di gameplay mulai Tahap 3.')};
+$('bSel').onclick=()=>{store.set('dr_bike',curB.id);beep(760);toast('\u2714 '+curB.name+' dipilih!')};
 $('bPlay').onclick=()=>{store.set('dr_bike',curB.id);toast('Membuka game lama. Motor terpilih belum dipakai di sana (Tahap 3).');setTimeout(()=>location.href='Drag_Racing_Motor_3D.html',1800)};
 addEventListener('keydown',e=>{if($('g').classList.contains('on')){const i=BIKES.indexOf(curB);if(e.key==='ArrowRight')show(BIKES[(i+1)%BIKES.length]);if(e.key==='ArrowLeft')show(BIKES[(i+BIKES.length-1)%BIKES.length])}});
 r.setAnimationLoop(()=>{ctl.update();r.render(sc,cam)});applyQ();start();

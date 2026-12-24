@@ -39,6 +39,34 @@ b{font-size:15px}
 #bot #gas{grid-area:gas;font-size:17px}
 #sh{grid-area:sh}#ju{grid-area:ju}#su{grid-area:su}
 #res{line-height:1.5;padding:12px 20px}
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet"><style id="cartoon">
+:root{color-scheme:light;--ink:#1d1b3b;--cream:#fff6dc;--yel:#ffd23f;--blu:#3ba8ff;--red:#ff4d4d;--p:#fff6dc;--t:#1d1b3b;--bounce:cubic-bezier(.34,1.56,.64,1)}
+html,body{font-family:'Fredoka','Trebuchet MS','Arial Rounded MT Bold',system-ui,sans-serif;font-weight:600}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+.row>*{border:3px solid var(--ink)!important;border-radius:14px;box-shadow:0 3px 0 var(--ink);padding:3px 10px}
+.row select,.row button{font-family:inherit;font-weight:700;color:var(--ink);cursor:pointer;transition:transform .2s var(--bounce),box-shadow .2s}
+.row button{background:var(--yel)}.row button:active{transform:translateY(3px) scale(.95);box-shadow:none}
+b{color:#e8590c}
+#bar{background:#fff!important;border:3px solid var(--ink);border-radius:10px;height:14px!important;box-shadow:0 3px 0 var(--ink)}
+#bar i{background:linear-gradient(90deg,#3ba8ff,#ffd23f 60%,#ff4d4d);border-radius:8px}#bar u{border-color:#2fbf71;border-radius:6px}
+#lamps{background:var(--cream)!important;border:4px solid var(--ink);box-shadow:0 5px 0 var(--ink);border-radius:20px!important}
+#lamps s{border:3px solid var(--ink);background:#d9d4c0}
+#msg{color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 var(--ink)}
+#bot button{border:4px solid var(--ink)!important;border-radius:22px;box-shadow:0 6px 0 var(--ink);color:var(--ink);font-family:inherit;font-weight:700;transition:transform .2s var(--bounce),box-shadow .2s}
+#bot #gas{background:var(--red);color:#fff;text-shadow:0 2px 0 var(--ink)}#bot #sh{background:var(--yel)}#bot #ju{background:var(--blu)}#bot #su{background:#fff}
+#bot button.on{transform:translateY(5px) scale(.95);box-shadow:0 1px 0 var(--ink);filter:brightness(1.12)}
+#res{background:var(--cream)!important;color:var(--ink);border:4px solid var(--ink)!important;border-radius:24px!important;box-shadow:0 8px 0 var(--ink);animation:pop .5s var(--bounce) both}
+#res button{border:3px solid var(--ink)!important;background:var(--yel)!important;color:var(--ink);border-radius:14px!important;box-shadow:0 4px 0 var(--ink);font-family:inherit;cursor:pointer;transition:transform .2s var(--bounce)}#res button:active{transform:translateY(3px);box-shadow:none}
+#loadscr .ldtitle{font-weight:700;font-size:clamp(28px,7vw,52px);color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:0 5px 0 var(--ink);transform:rotate(-2deg)}#loadscr .ldtitle span{color:var(--yel)}
+#loadscr #ldv{background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:2px 14px;box-shadow:0 3px 0 var(--ink);min-height:1.5em}
+#loadscr .ldbar{width:min(440px,82vw);height:26px;background:#fff;border:4px solid var(--ink);border-radius:16px;overflow:hidden;box-shadow:0 5px 0 var(--ink)}
+#loadscr #ldb{height:100%;width:0;border-radius:12px;background:repeating-linear-gradient(45deg,#ff7a1a 0 14px,#ffb347 14px 28px);background-size:40px 40px;animation:stripe .6s linear infinite;transition:width .2s}
+@keyframes stripe{to{background-position:40px 0}}
+#loadscr #ldp{font-size:26px;font-weight:700;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill}
+#loadscr #lds{min-height:1.4em;text-shadow:0 2px 0 var(--ink)}#loadscr #ldl{font-size:14px;line-height:1.7;text-shadow:0 2px 0 var(--ink)}
+#loadscr .ldtip{background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:16px;padding:8px 14px;max-width:min(520px,84vw);box-shadow:0 4px 0 var(--ink);font-size:14px}
+#loadscr svg{width:min(230px,58vw);animation:hop 1s ease-in-out infinite}#loadscr svg .w{transform-box:fill-box;transform-origin:center;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes hop{50%{transform:translateY(-8px) rotate(-1.5deg)}}
 </style></head><body>
 <div id="app"><div id="top">
 <div class="row"><span>Gigi <b id="gear">1</b></span><span><b id="spd">0</b> km/j</span><span>Waktu <b id="time">0,000</b></span><span>Rekor <b id="best"></b></span><span><b id="rpm">1500</b> RPM</span><span id="dist"></span><span id="gap"></span></div>
@@ -56,12 +84,10 @@ b{font-size:15px}
 // ===== Layar loading: progres dari unduhan nyata (bukan animasi palsu) =====
 const LOAD=(()=>{
  const MAN={"anya.glb": 6227460, "motor_drag.glb": 10372372, "bobber.glb": 7101332, "buildings.glb": 825104, "chopper.glb": 18712368, "chopper_lite.glb": 10492164, "crf450_lite.glb": 7439568, "rider.glb": 2045764, "streetlamp.glb": 159172},tasks={},order=[];let ready=false,fin=false,tip=0;
- const TIPS=['Lepas gas sebelum pindah gigi supaya RPM tidak melewati batas.','Start terbaik: tahan RPM di dekat batas sebelum lampu hijau.','Motor bisa diganti dan diwarnai di Garasi.','Kalau layar terasa berat, turunkan kualitas di Settings garasi.'];
+ const TIPS=["Tahan kopling ketika mempersiapkan start.", "Perhatikan indikator RPM.", "Gunakan perpindahan gigi sesuai kondisi mesin.", "Pelajari karakteristik setiap motor.", "Perhatikan kondisi lintasan.", "Kenali kemampuan lawan.", "Perhatikan speedometer.", "Pelajari respons akselerasi.", "Sesuaikan motor dengan kelas balapan.", "Gunakan kontrol secara konsisten."];
  const el=document.createElement('div');el.id='loadscr';
- el.style.cssText='position:fixed;inset:0;z-index:9999;background:#0b0d10;color:#e8ecf0;font:15px system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;transition:opacity .5s';
- el.innerHTML='<div style="font-size:clamp(24px,6vw,44px);font-weight:800;letter-spacing:.08em">MOTOR <span style="color:#ff6a1a">DRAG RACING</span></div><div id="ldv" style="color:#8a95a1"></div>'+
-  '<div style="width:min(420px,80vw);height:10px;background:#262c34;border-radius:6px;overflow:hidden"><div id="ldb" style="height:100%;width:0;background:#ff6a1a;transition:width .2s"></div></div><div id="ldp" style="font-weight:700">0%</div>'+
-  '<div id="lds" style="min-height:1.4em;color:#8a95a1"></div><div id="ldl" style="font-size:13px;color:#8a95a1;line-height:1.7"></div><div id="ldt" style="font-size:13px;color:#8a95a1;max-width:80vw"></div><div id="ldx" style="display:none;gap:10px"></div>';
+ el.style.cssText='position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;transition:opacity .5s;background:radial-gradient(circle at 50% 25%,#3ba8ff,#1d1b3b 75%);color:#fff;font:600 15px Fredoka,Trebuchet MS,system-ui,sans-serif';
+ el.innerHTML='<svg viewBox="0 0 240 130"><g stroke="#1d1b3b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><g class="w"><circle cx="50" cy="92" r="28" fill="#2a2a4a"/><circle cx="50" cy="92" r="11" fill="#ffd23f"/><path d="M50 68v48M26 92h48" stroke="#fff" stroke-width="3"/></g><g class="w"><circle cx="192" cy="92" r="28" fill="#2a2a4a"/><circle cx="192" cy="92" r="11" fill="#ffd23f"/><path d="M192 68v48M168 92h48" stroke="#fff" stroke-width="3"/></g><path d="M50 92L92 54H140L192 92" fill="none" stroke="#ff7a1a" stroke-width="9"/><path d="M92 54L104 92H142L140 54Z" fill="#ff4d4d"/><rect x="84" y="36" width="56" height="18" rx="9" fill="#ffd23f"/><path d="M168 58L178 34H204" fill="none" stroke="#fff" stroke-width="6"/></g></svg><div class="ldtitle">MOTOR <span>DRAG RACING</span></div><div id="ldv"></div><div class="ldbar"><div id="ldb"></div></div><div id="ldp">0%</div><div id="lds"></div><div id="ldl"></div><div id="ldt" class="ldtip"></div><div id="ldx" style="display:none;gap:10px"></div>';
  document.body.appendChild(el);const $=i=>el.querySelector('#'+i);
  ['keydown','keyup'].forEach(t=>window.addEventListener(t,e=>{if(!ready)e.stopImmediatePropagation()},true));
  const GR={bike:'Motor',rider:'Pembalap',lamp:'Lingkungan',bld:'Lingkungan',img:'Lingkungan'};
@@ -73,7 +99,7 @@ const LOAD=(()=>{
   $('ldl').innerHTML=Object.entries(groups).map(([g,o])=>(o.ok==o.n?'\u2713 ':o.err?'\u2717 ':'\u2022 ')+g+(o.n>1?' ('+o.ok+'/'+o.n+')':'')).join('<br>');
   $('lds').textContent=err.length?err.join(' | '):cur||(fin?'Menyiapkan scene...':'');
   $('ldx').style.display=err.length?'flex':'none';
-  if(err.length&&!$('ldx').firstChild){[['COBA LAGI',()=>{order.forEach(k=>{const t=tasks[k];if(t.st=='err'&&t.req&&t.run){t.st='load';t.p=0;t.run()}});$('ldx').innerHTML='';ui()}],['PAKAI MODEL BAWAAN',()=>{order.forEach(k=>{const t=tasks[k];if(t.st=='err'&&t.req)t.st='skip'});$('ldx').innerHTML='';chk()}]].forEach(([l,fn])=>{const b=document.createElement('button');b.textContent=l;b.style.cssText='font:inherit;color:#e8ecf0;background:#14181d;border:1px solid #ff6a1a;border-radius:10px;padding:14px 18px;min-height:48px';b.onclick=fn;$('ldx').appendChild(b)})}
+  if(err.length&&!$('ldx').firstChild){[['COBA LAGI',()=>{order.forEach(k=>{const t=tasks[k];if(t.st=='err'&&t.req&&t.run){t.st='load';t.p=0;t.run()}});$('ldx').innerHTML='';ui()}],['PAKAI MODEL BAWAAN',()=>{order.forEach(k=>{const t=tasks[k];if(t.st=='err'&&t.req)t.st='skip'});$('ldx').innerHTML='';chk()}]].forEach(([l,fn])=>{const b=document.createElement('button');b.textContent=l;b.style.cssText='font:inherit;font-weight:700;color:#1d1b3b;background:#ffd23f;border:3px solid #1d1b3b;border-radius:14px;box-shadow:0 4px 0 #1d1b3b;padding:12px 18px;min-height:48px';b.onclick=fn;$('ldx').appendChild(b)})}
   if(!err.length)$('ldx').innerHTML=''}
  function chk(){ui();if(fin)return;const open=order.some(k=>tasks[k].st=='load'),bad=order.some(k=>tasks[k].req&&tasks[k].st=='err');
   if(open||bad)return;fin=true;ui();
@@ -379,7 +405,7 @@ function loadRider(v,k,hip,c,holder){
 }
 {const tb=$('cam').cloneNode(false);tb.id='tod';$('cam').after(tb);tb.textContent=TOD.set(TOD.saved(),true);tb.onclick=()=>{tb.textContent=TOD.next()}}
 {const db=$('cam').cloneNode(false);db.id='dbg';$('cam').after(db);window.DR_DEBUG=/[?&]debug=1/.test(location.search);const lb=()=>{db.textContent='Debug: '+(window.DR_DEBUG?'nyala':'mati')};lb();db.onclick=()=>{window.DR_DEBUG=!window.DR_DEBUG;lb()}}
-document.body.insertAdjacentHTML('beforeend','<a href="index.html" style="position:fixed;top:10px;left:10px;z-index:9;color:#fff;background:#000a;padding:10px 14px;border-radius:10px;font:600 13px system-ui;text-decoration:none">&#9664; GARASI</a>');
+document.body.insertAdjacentHTML('beforeend','<a href="index.html" style="position:fixed;top:10px;left:10px;z-index:9;color:#1d1b3b;background:#ffd23f;border:3px solid #1d1b3b;box-shadow:0 4px 0 #1d1b3b;padding:6px 12px;border-radius:14px;font:700 13px Fredoka,system-ui;text-decoration:none">&#9664; GARASI</a>');
 
 loadSelected();
 const GR=[2.6,1.95,1.6,1.38,1.22,1.1],FD=4.6,WR=.33,MASS=280;
